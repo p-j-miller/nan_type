@@ -77,6 +77,17 @@
 
 // #define NO_IND /* disable nan(ind) functions (they always return false) - may be needed as this is not well defined */
 #define _NAN_FLOAT_MATCH_SPRINTF /* if defined float versions of these functions match printing via sprintf [ which implicitly includes a float->double type conversion] */
+/* code below cannot be compiled with -Ofast as this makes the compiler break some C rules that we need, so make sure of this here */
+/* we also need -msse2 and -mfpmath=sse to actually use the sse instructions for float and double maths */
+/* there seems to be no way to duplicate "-fexcess-precision=standard" using a pragma - so that must be present on the command line [see comments at head of this file that suggest "-fexcess-precision=standard" is not required any more ] */
+#if (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7)) || defined(__clang__)
+ #pragma GCC push_options
+ #pragma GCC optimize ("-O3") /* cannot use Ofast, normally -O3 is OK. Note macro expansion does not work here ! */
+ // based on  https://jdebp.uk/FGA/predefined-macros-processor.html "__i386__" is set by GCC,Clang,Intel which is good enough as the outer #if limits us to gcc and clang
+ #ifdef __i386__
+   #pragma GCC target("sse2,fpmath=sse") /* -msse2 and -mfpmath=sse */
+ #endif 
+#endif
 
 /* Helpers for single/double */
 #if 0
